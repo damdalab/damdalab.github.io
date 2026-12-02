@@ -2,7 +2,7 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-w/CWUYVhTGjESMZQg+b/PizL3Cu899YGQXANbG49d9E='; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src data:; connect-src https://script.google.com https://script.googleusercontent.com; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-tIV7k9e2Bu2pC5PrlSyvXv8da1251EmqgikbhGXBzW4='; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src data:; connect-src https://script.google.com https://script.googleusercontent.com; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>담다랩 샵 점검</title>
@@ -248,7 +248,10 @@ const go = $('#go'), back = $('#back'), bar = $('#bar'), brand = $('#brand');
 const esc = t => String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 
 const params = new URLSearchParams(location.search);
-const src = ['utm_source','utm_campaign','utm_content'].map(k=>params.get(k)).filter(Boolean).join('/') || 'direct';
+const ua = navigator.userAgent || '';
+// utm이 없으면 인스타·페이스북 앱 안에서 열었는지 자동으로 구분
+const src = ['utm_source','utm_campaign','utm_content'].map(k=>params.get(k)).filter(Boolean).join('/')
+  || (/Instagram/i.test(ua) ? 'instagram' : /FBAN|FBAV/i.test(ua) ? 'facebook' : /KAKAOTALK/i.test(ua) ? 'kakaotalk' : 'direct');
 const px = (n,d) => { try{ window.fbq && fbq('trackCustom', n, d||{}); }catch(e){} };
 
 document.querySelectorAll('.opts').forEach(box=>{
