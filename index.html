@@ -1,0 +1,343 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>담다랩 샵 점검</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@300;400;500&family=Noto+Serif+KR:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: 명품 하우스처럼 절제된 말투, 하지만 화면은 살아 움직임
+   IDEA: 오닉스 블랙 & 화이트 - 손님(점)이 그릇에 담기는 장면을 가는 선으로
+   PICTURE: 첫 화면 얇은 선 그릇 + 떨어지는 점, 숫자 카운트업
+   COLOUR and TYPE: #FFFFFF / #0A0A0A / 면 #F3F3F1, 명조 제목(Noto Serif KR) + 가는 고딕 본문
+   LAYOUT: 모바일 한 열, 각진 모서리, 1px 선, 그림자 없음, 하단 고정 검정 버튼 */
+:root{color-scheme:light;--bg:#fff;--field:#F3F3F1;--ink:#0A0A0A;--sub:#6a6a6a;--line:#e4e4e2;--card:#fff}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:300 16px/1.75 "IBM Plex Sans KR",system-ui,sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased}
+.wrap{max-width:480px;margin:0 auto;min-height:100dvh;display:flex;flex-direction:column}
+.top{position:sticky;top:0;background:var(--bg);z-index:5;padding:16px 16px 14px;display:grid;grid-template-columns:44px 1fr 44px;align-items:center;border-bottom:1px solid var(--line)}
+.back{width:44px;height:44px;border:0;background:none;color:var(--ink);font-size:26px;font-weight:300;cursor:pointer}
+.back:focus-visible,button:focus-visible,input:focus-visible{outline:1px solid var(--ink);outline-offset:3px}
+.brand{grid-column:2;text-align:center;font-family:"Noto Serif KR",serif;font-weight:500;font-size:15px;letter-spacing:.34em;padding-left:.34em}
+.bar{position:absolute;left:0;right:0;bottom:-1px;height:1px;background:transparent}
+.bar i{display:block;height:1px;background:var(--ink);width:0;transition:width .6s cubic-bezier(.2,.7,.2,1)}
+main{flex:1;padding:4px 20px 150px}
+.scr{display:none}
+.scr.on{display:block}
+h1,h2{font-family:"Noto Serif KR",serif;font-weight:500;letter-spacing:-.02em;margin:0}
+h1{font-size:clamp(29px,8vw,36px);line-height:1.42;margin:40px 0 18px}
+h2{font-size:clamp(23px,6.4vw,28px);line-height:1.5;margin:44px 0 12px}
+.ln{display:block;overflow:hidden;padding-bottom:.06em}
+.ln>span{display:inline-block;transform:translateY(105%)}
+.play .ln>span{animation:up .9s cubic-bezier(.2,.75,.15,1) forwards;animation-delay:calc(var(--d)*.12s + .05s)}
+@keyframes up{to{transform:none}}
+.hi{background:linear-gradient(var(--ink),var(--ink)) 0 92%/0 1.5px no-repeat}
+.play .hi{animation:line .8s cubic-bezier(.6,0,.2,1) .75s forwards}
+@keyframes line{to{background-size:100% 1.5px}}
+.fx{opacity:0;transform:translateY(14px)}
+.play .fx{animation:fade .8s cubic-bezier(.2,.7,.2,1) forwards;animation-delay:calc(var(--d,0)*.07s + .35s)}
+@keyframes fade{to{opacity:1;transform:none}}
+.lead{color:var(--sub);margin:0 0 30px;font-size:15.5px}
+.eyebrow{display:inline-flex;align-items:center;gap:10px;margin:34px 0 0;font-size:13px;font-weight:400;letter-spacing:.02em}
+.eyebrow::before{content:"";width:22px;height:1px;background:var(--ink)}
+.eyebrow+h1{margin-top:16px}
+.story{border-left:1px solid var(--ink);padding:4px 0 4px 18px;margin:0 0 26px;font-size:15.5px;line-height:1.9}
+.story p{margin:0 0 14px}.story p:last-child{margin:0}
+.sign{font-family:"Noto Serif KR",serif;font-size:14px;color:var(--sub);margin:0}
+.hint{font-size:13.5px;color:var(--sub);margin:0 0 22px}
+.hero{background:var(--field);margin:6px 0 28px;overflow:hidden;position:relative}
+.hero svg{display:block;width:100%;height:auto}
+.proof{display:grid;gap:6px;border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:18px 0;margin:0 0 14px}
+.proof b{font-family:"Noto Serif KR",serif;font-weight:500;font-size:30px;line-height:1;white-space:nowrap;font-variant-numeric:tabular-nums}
+.proof span{font-size:14px;color:var(--sub);line-height:1.6}
+.opts{display:grid;gap:8px}
+.opt{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;min-height:56px;padding:14px 18px;border:1px solid var(--line);border-radius:0;background:var(--card);color:var(--ink);font:inherit;font-weight:400;font-size:16px;text-align:left;cursor:pointer;position:relative;overflow:hidden;transition:border-color .25s,color .25s}
+.opt::before{content:"";position:absolute;inset:0;background:var(--ink);transform:scaleX(0);transform-origin:left;transition:transform .45s cubic-bezier(.6,0,.2,1);z-index:0}
+.opt>*{position:relative;z-index:1}
+.opt .ck{flex:none;width:18px;height:18px;display:grid;place-items:center;font-size:13px;opacity:0;transform:scale(.4);transition:opacity .25s .15s,transform .35s .15s cubic-bezier(.3,1.6,.5,1)}
+.opt[aria-pressed=true]{border-color:var(--ink);color:#fff}
+.opt[aria-pressed=true]::before{transform:scaleX(1)}
+.opt[aria-pressed=true] .ck{opacity:1;transform:none}
+.two{grid-template-columns:repeat(2,minmax(0,1fr))}
+.field{display:block;width:100%;height:58px;border:0;border-bottom:1px solid var(--line);border-radius:0;padding:0 2px;font:inherit;font-weight:400;font-size:18px;background:transparent;color:var(--ink);transition:border-color .3s}
+.field:focus{border-color:var(--ink);outline:none}
+.etc{margin-top:12px;display:none}
+.agree{display:flex;gap:10px;align-items:flex-start;margin:26px 0 10px;font-size:14.5px;cursor:pointer}
+.agree input{width:20px;height:20px;accent-color:var(--ink);flex:none;margin-top:3px}
+details{font-size:13px;color:var(--sub);border-top:1px solid var(--line);padding-top:10px}
+details summary{cursor:pointer;min-height:32px}
+details p{margin:6px 0}
+.dock{position:fixed;left:0;right:0;bottom:0;z-index:6;padding:12px 20px calc(16px + env(safe-area-inset-bottom));background:linear-gradient(rgba(255,255,255,0),#fff 32%)}
+.dock .in{max-width:440px;margin:0 auto}
+.go{width:100%;height:58px;border:0;border-radius:0;background:var(--ink);color:#fff;font:inherit;font-weight:400;font-size:15px;letter-spacing:.14em;cursor:pointer;position:relative;overflow:hidden;display:flex;align-items:center;justify-content:center;gap:12px}
+.go .ar{display:inline-block;transition:transform .3s}
+.go:not(:disabled) .ar{animation:nudge 1.8s ease-in-out infinite}
+@keyframes nudge{0%,60%,100%{transform:none}30%{transform:translateX(6px)}}
+.go::after{content:"";position:absolute;top:0;bottom:0;width:40%;left:-60%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.22),transparent)}
+.go:not(:disabled)::after{animation:shine 3.2s ease-in-out infinite 1s}
+@keyframes shine{0%{left:-60%}35%,100%{left:130%}}
+.go:disabled{background:var(--field);color:#a5a5a3;cursor:default}
+.err{color:#b3261e;font-size:13px;min-height:20px;margin:8px 0 0}
+.done{text-align:center;padding-top:40px}
+.done .mark{width:80px;height:80px;margin:0 auto 4px;border:1px solid var(--ink);border-radius:50%;display:grid;place-items:center}
+.done .mark path{stroke-dasharray:40;stroke-dashoffset:40}
+.play .mark path{animation:draw .7s .3s ease forwards}
+@keyframes draw{to{stroke-dashoffset:0}}
+.note{font-size:12.5px;color:var(--sub);text-align:center;margin:18px 0 0}
+.drop{animation:fall 2.8s cubic-bezier(.5,0,.8,.6) infinite}
+@keyframes fall{0%{transform:translateY(-30px);opacity:0}12%{opacity:1}100%{transform:translateY(150px);opacity:0}}
+@media(prefers-reduced-motion:reduce){.ln>span,.fx{transform:none!important;opacity:1!important;animation:none!important}.hi{background-size:100% 1.5px}.drop,.go::after,.go .ar{animation:none!important}.mark path{stroke-dashoffset:0}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top" style="position:sticky">
+    <button class="back" id="back" aria-label="이전" hidden>‹</button>
+    <span class="brand" id="brand">DAMDA LAB</span>
+    <div class="bar" id="bar" hidden><i></i></div>
+  </div>
+  <main>
+    <!-- 0 첫 화면 -->
+    <section class="scr on" data-s="intro">
+      <p class="eyebrow fx">현직 뷰티샵 원장이 직접 만드는 홈페이지</p>
+      <h1>광고로 온 손님,<br><span class="hi">어디서 새고 있는지</span> 아세요?</h1>
+      <p class="lead fx" style="--d:1">1분 점검하고, 원장님 샵에 맞는 홈페이지 시안을<br><b style="font-weight:500;color:var(--ink)">무료로</b> 먼저 받아보세요.</p>
+      <div class="hero fx" style="--d:3" aria-hidden="true">
+        <svg viewBox="0 0 320 220">
+          <g fill="#0A0A0A">
+            <circle class="drop" cx="128" cy="26" r="4.5"/>
+            <circle class="drop" cx="162" cy="16" r="4" style="animation-delay:.7s"/>
+            <circle class="drop" cx="194" cy="28" r="4.5" style="animation-delay:1.4s"/>
+            <circle class="drop" cx="146" cy="8" r="3.5" style="animation-delay:2.1s"/>
+          </g>
+          <path d="M62 112 Q160 102 258 112 Q250 196 160 198 Q70 196 62 112Z" fill="#fff" stroke="#0A0A0A" stroke-width="1.2"/>
+          <ellipse cx="160" cy="112" rx="98" ry="11" fill="#fff" stroke="#0A0A0A" stroke-width="1.2"/>
+          <g fill="#0A0A0A"><circle cx="128" cy="168" r="5"/><circle cx="146" cy="178" r="5"/><circle cx="166" cy="172" r="5"/><circle cx="186" cy="178" r="5"/><circle cx="200" cy="164" r="5"/><circle cx="138" cy="152" r="5"/><circle cx="178" cy="154" r="5"/><circle cx="158" cy="160" r="5"/></g>
+          <line x1="40" y1="206" x2="280" y2="206" stroke="#0A0A0A" stroke-width=".8" opacity=".35"/>
+        </svg>
+      </div>
+      <div class="proof fx" style="--d:5"><b id="cnt">3,600만</b><span>뷰티샵 오픈 6개월 만에 월매출 3,600만 만든 노하우 그대로 베껴요</span></div>
+    </section>
+
+    <!-- 1 업종 -->
+    <section class="scr" data-s="biz">
+      <h2>어떤 샵을 운영하세요?</h2>
+      <p class="lead fx" style="--d:1">업종마다 손님이 새는 곳이 달라요.</p>
+      <div class="opts two" data-q="biz" data-type="one"></div>
+      <input class="field etc" id="biz_etc" placeholder="업종을 적어주세요" maxlength="30">
+    </section>
+
+    <!-- 2 유입 채널 -->
+    <section class="scr" data-s="channel">
+      <h2>손님은 주로 어디서 오세요?</h2>
+      <p class="hint fx" style="--d:1">여러 개 골라도 돼요</p>
+      <div class="opts" data-q="channel" data-type="multi"></div>
+    </section>
+
+    <!-- 3 광고 -->
+    <section class="scr" data-s="ads">
+      <h2>지금 광고하고 계세요?</h2>
+      <p class="hint fx" style="--d:1">여러 개 골라도 돼요</p>
+      <div class="opts" data-q="ads" data-type="multi"></div>
+    </section>
+
+    <!-- 4 불안 체크 -->
+    <section class="scr" data-s="worry">
+      <h2>인스타만 할 때,<br>이런 불안 있으셨죠?</h2>
+      <p class="hint fx" style="--d:1">해당되는 거 다 골라주세요</p>
+      <div class="opts" data-q="worry" data-type="multi"></div>
+    </section>
+
+    <!-- 4-1 만든 사람 -->
+    <section class="scr" data-s="story">
+      <h2>저도 인스타만 할 때<br><span class="hi">똑같이 불안했어요</span></h2>
+      <div class="story fx" style="--d:2">
+        <p>지금도 뷰티샵을 직접 운영하고 있어요.</p>
+        <p>광고로 온 손님이 어디서 새는지 보려고<br>제 샵 홈페이지부터 만들었어요.</p>
+        <p>그 구조를 원장님 샵에<br>그대로 옮겨 드려요.</p>
+      </div>
+      <p class="sign fx" style="--d:4">— 담다랩 대표 원장</p>
+    </section>
+
+    <!-- 5 인스타 아이디 -->
+    <section class="scr" data-s="insta">
+      <h2>원장님 샵에 맞춘 홈페이지 시안,<br><span class="hi">무료로 먼저 받아보세요</span></h2>
+      <p class="lead fx" style="--d:1">가게 상호와 인스타를 보고<br>시안을 만들어 드려요. 시안 비용은 없어요.</p>
+      <input class="field fx" style="--d:3" id="shop" placeholder="가게 상호 (예: 담다랩)" autocomplete="organization" maxlength="30">
+      <p class="err" id="e_shop"></p>
+      <input class="field fx" style="--d:3" id="insta" placeholder="샵 인스타 아이디 (예: @damdalab)" autocomplete="off" autocapitalize="off" maxlength="40">
+      <p class="err" id="e_insta"></p>
+    </section>
+
+    <!-- 6 이름 -->
+    <section class="scr" data-s="name">
+      <h2>시안 받으실 분<br>성함을 알려주세요</h2>
+      <input class="field fx" style="--d:3" id="name" placeholder="이름" autocomplete="name" maxlength="20">
+      <p class="err" id="e_name"></p>
+    </section>
+
+    <!-- 7 연락처 -->
+    <section class="scr" data-s="phone">
+      <h2>시안 완성되면<br>어디로 연락드릴까요?</h2>
+      <input class="field fx" style="--d:3" id="phone" placeholder="010-0000-0000" inputmode="tel" autocomplete="tel" maxlength="13">
+      <p class="err" id="e_phone"></p>
+      <label class="agree fx" style="--d:5"><input type="checkbox" id="agree"> <span>개인정보 수집·이용에 동의합니다. (필수)</span></label>
+      <details>
+        <summary>개인정보 수집·이용 안내 보기</summary>
+        <p>수집 항목: 이름, 연락처, 가게 상호, 샵 인스타그램 아이디, 점검 응답 내용</p>
+        <p>수집 목적: 홈페이지 시안 제작 및 상담 연락</p>
+        <p>보관 기간: 상담 종료 후 1년</p>
+        <p>동의하지 않을 경우 시안 신청이 불가합니다.</p>
+      </details>
+    </section>
+
+    <!-- 8 완료 -->
+    <section class="scr done" data-s="done">
+      <div class="mark" aria-hidden="true"><svg width="40" height="40" viewBox="0 0 40 40"><path d="M9 21l7 7 15-16" fill="none" stroke="#0A0A0A" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+      <h2>무료 시안 신청 완료</h2>
+      <p class="lead fx" style="--d:1">시안이 준비되면 남겨주신 연락처로<br>빠르게 연락드리도록 하겠습니다.</p>
+      <p class="note" id="demo" hidden>시안 미리보기 페이지라 실제 접수는 되지 않았어요.</p>
+    </section>
+  </main>
+</div>
+
+<div class="dock"><div class="in"><button class="go" id="go">내 샵 점검 시작하기</button></div></div>
+
+<script>
+{
+// 접수 주소(구글 Apps Script 웹 앱). 비어 있으면 미리보기 모드.
+const ENDPOINT = 'https://script.google.com/macros/s/AKfycbzRBVw9IsuJUMR4MAcxWwRz5Sn4aBtL7JeHA_Z5Pg5lWRWVBxJ826R9XTAy1yiF4emK/exec';
+// 깃허브 주소(또는 담다랩 도메인)에서만 실제 접수, 그 외(시안 미리보기)는 접수 안 함
+const LIVE = /github\.io$|damdalab/.test(location.hostname);
+
+const Q = {
+  biz: ['반영구','속눈썹','네일','피부관리·에스테틱','왁싱','헤어','기타'],
+  channel: ['인스타그램','네이버 플레이스·예약','당근','지인 소개','블로그','기타'],
+  ads: ['메타 광고 (광고관리자)','인스타 「홍보하기」','네이버 광고','당근 광고','아직 안 해요'],
+  worry: [
+    '광고비는 나가는데 어디서 새는지 모르겠어요',
+    'DM으로 가격만 묻고 사라지는 손님이 많아요',
+    '팔로워는 느는데 예약은 그대로예요',
+    '보고 간 손님을 다시 잡을 방법이 없어요',
+    '알고리즘 바뀌거나 계정 막히면 끝날까 봐 불안해요'
+  ]
+};
+const ONLY = {ads:'아직 안 해요'}; // 고르면 나머지 해제
+const ORDER = ['intro','biz','channel','ads','worry','story','insta','name','phone','done'];
+const BTN = {intro:'내 샵 점검 시작하기',biz:'다음',channel:'다음',ads:'다음',worry:'다음',story:'무료 시안 받아보기',insta:'다음',name:'다음',phone:'무료 시안 받아보기'};
+const A = {biz:[],channel:[],ads:[],worry:[]};
+let i = 0;
+
+const $ = s => document.querySelector(s);
+document.querySelectorAll('h1,h2').forEach(h=>{ h.innerHTML = h.innerHTML.split(/<br\s*\/?>/).map((t,n)=>`<span class="ln"><span style="--d:${n}">${t}</span></span>`).join(''); });
+function setBtn(t){ go.innerHTML = `<span>${esc(t)}</span><span class="ar" aria-hidden="true">→</span>`; }
+function countUp(){
+  const el = $('#cnt'); if(!el) return;
+  if(matchMedia('(prefers-reduced-motion: reduce)').matches){ el.textContent='3,600만'; return; }
+  const t0 = performance.now()+500, dur = 1400;
+  const tick = now => { const p = Math.min(Math.max((now-t0)/dur,0),1), e = 1-Math.pow(1-p,3);
+    el.textContent = Math.round(3600*e).toLocaleString('ko-KR')+'만'; if(p<1) requestAnimationFrame(tick); };
+  requestAnimationFrame(tick);
+}
+const go = $('#go'), back = $('#back'), bar = $('#bar'), brand = $('#brand');
+const esc = t => String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+const params = new URLSearchParams(location.search);
+const src = ['utm_source','utm_campaign','utm_content'].map(k=>params.get(k)).filter(Boolean).join('/') || 'direct';
+const px = (n,d) => { try{ window.fbq && fbq('trackCustom', n, d||{}); }catch(e){} };
+
+document.querySelectorAll('.opts').forEach(box=>{
+  const q = box.dataset.q, one = box.dataset.type==='one';
+  box.innerHTML = Q[q].map((o,n)=>`<button type="button" class="opt fx" style="--d:${n+2}" aria-pressed="false" data-v="${esc(o)}"><span>${esc(o)}</span><span class="ck">✓</span></button>`).join('');
+  box.addEventListener('click',e=>{
+    const b = e.target.closest('.opt'); if(!b) return;
+    const v = b.dataset.v;
+    if(one){
+      A[q] = [v];
+      box.querySelectorAll('.opt').forEach(x=>x.setAttribute('aria-pressed', x===b));
+      const etc = $('#'+q+'_etc');
+      if(etc){ etc.style.display = v==='기타'?'block':'none'; if(v==='기타'){ etc.focus(); sync(); return; } }
+      sync(); setTimeout(next, 420); return;
+    }
+    let s = new Set(A[q]);
+    if(s.has(v)) s.delete(v);
+    else { if(v===ONLY[q]) s.clear(); else s.delete(ONLY[q]); s.add(v); }
+    A[q] = [...s];
+    box.querySelectorAll('.opt').forEach(x=>x.setAttribute('aria-pressed', s.has(x.dataset.v)));
+    sync();
+  });
+});
+
+function ok(){
+  const k = ORDER[i];
+  if(k==='biz') return A.biz.length && (A.biz[0]!=='기타' || $('#biz_etc').value.trim());
+  if(A[k]) return A[k].length>0;
+  return true;
+}
+function sync(){ go.disabled = !ok(); }
+
+function show(){
+  const k = ORDER[i];
+  document.querySelectorAll('.scr').forEach(s=>s.classList.toggle('on', s.dataset.s===k));
+  const mid = i>0 && k!=='done';
+  back.hidden = !mid; bar.hidden = !mid;
+  const sec = document.querySelector(`.scr[data-s="${k}"]`); sec.classList.remove('play'); void sec.offsetWidth; sec.classList.add('play');
+  if(k==='intro') countUp();
+  bar.firstElementChild.style.width = (i/(ORDER.length-2)*100)+'%';
+  $('.dock').hidden = k==='done';
+  setBtn(BTN[k]||'다음');
+  sync(); scrollTo(0,0);
+  const f = document.querySelector(`.scr[data-s="${k}"] .field:not(.etc)`); if(f) setTimeout(()=>f.focus(),300);
+  if(i>0) px('DamdaStep',{step:k});
+}
+
+function check(id, rule, msg){
+  const el = $('#'+id), err = $('#e_'+id), v = el.value.trim();
+  const good = rule(v); err.textContent = good?'':msg; return good;
+}
+
+function next(){
+  const k = ORDER[i];
+  if(k==='intro') px('DamdaStart',{from:'intro'});
+  if(k==='insta' && !check('shop', v=>v.length>=1, '가게 상호를 적어주세요')) return;
+  if(k==='insta' && !check('insta', v=>v.replace('@','').length>=2, '인스타 아이디를 적어주세요')) return;
+  if(k==='name' && !check('name', v=>v.length>=2, '성함을 적어주세요')) return;
+  if(k==='phone'){
+    if(!check('phone', v=>/^01[016789]-?\d{3,4}-?\d{4}$/.test(v), '연락처를 다시 확인해 주세요')) return;
+    if(!$('#agree').checked){ $('#e_phone').textContent='개인정보 수집·이용에 동의해 주세요'; return; }
+    return submit();
+  }
+  i++; show();
+}
+
+$('#phone').addEventListener('input',e=>{
+  const d = e.target.value.replace(/\D/g,'').slice(0,11);
+  e.target.value = d.length<4?d:d.length<8?d.slice(0,3)+'-'+d.slice(3):d.slice(0,3)+'-'+d.slice(3,d.length-4)+'-'+d.slice(-4);
+});
+$('#biz_etc').addEventListener('input',sync);
+document.querySelectorAll('.field:not(.etc)').forEach(f=>f.addEventListener('keydown',e=>{ if(e.key!=='Enter') return; if(f.id==='shop'){ $('#insta').focus(); return; } next(); }));
+
+async function submit(){
+  go.disabled = true; go.textContent = '보내는 중…';
+  const biz = A.biz[0]==='기타' ? '기타: '+$('#biz_etc').value.trim() : A.biz[0];
+  const data = {
+    form:'담다랩 시안 신청', time:new Date().toLocaleString('ko-KR'),
+    shop:$('#shop').value.trim(), name:$('#name').value.trim(), phone:$('#phone').value.trim(), insta:$('#insta').value.trim(),
+    biz, channel:A.channel.join(', '), ads:A.ads.join(', '), worry:A.worry.join(' / '), source:src
+  };
+  if(ENDPOINT && LIVE){
+    try{ await fetch(ENDPOINT,{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(data)}); }
+    catch(e){ go.disabled=false; setBtn(BTN.phone); $('#e_phone').textContent='전송이 안 됐어요. 잠시 후 다시 눌러주세요.'; return; }
+  } else { $('#demo').hidden = false; }
+  try{ window.fbq && fbq('track','Lead'); }catch(e){}
+  i = ORDER.indexOf('done'); show();
+}
+
+go.addEventListener('click', next);
+back.addEventListener('click',()=>{ if(i>0){ i--; show(); } });
+show();
+}
+</script>
+</body>
+</html>
