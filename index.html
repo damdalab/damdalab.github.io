@@ -2,6 +2,8 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-w/CWUYVhTGjESMZQg+b/PizL3Cu899YGQXANbG49d9E='; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src data:; connect-src https://script.google.com https://script.googleusercontent.com; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>담다랩 샵 점검</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -164,6 +166,7 @@ details p{margin:6px 0}
     <section class="scr" data-s="insta">
       <h2>원장님 샵에 맞춘 홈페이지 시안,<br><span class="hi">무료로 먼저 받아보세요</span></h2>
       <p class="lead fx" style="--d:1">가게 상호와 인스타를 보고<br>시안을 만들어 드려요. 시안 비용은 없어요.</p>
+      <input type="text" name="website" id="hp" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px;opacity:0">
       <input class="field fx" style="--d:3" id="shop" placeholder="가게 상호 (예: 담다랩)" autocomplete="organization" maxlength="30">
       <p class="err" id="e_shop"></p>
       <input class="field fx" style="--d:3" id="insta" placeholder="샵 인스타 아이디 (예: @damdalab)" autocomplete="off" autocapitalize="off" maxlength="40">
@@ -209,6 +212,7 @@ details p{margin:6px 0}
 // 접수 주소(구글 Apps Script 웹 앱). 비어 있으면 미리보기 모드.
 const ENDPOINT = 'https://script.google.com/macros/s/AKfycbzRBVw9IsuJUMR4MAcxWwRz5Sn4aBtL7JeHA_Z5Pg5lWRWVBxJ826R9XTAy1yiF4emK/exec';
 // 깃허브 주소(또는 담다랩 도메인)에서만 실제 접수, 그 외(시안 미리보기)는 접수 안 함
+const T0 = Date.now();
 const LIVE = /github\.io$|damdalab/.test(location.hostname);
 
 const Q = {
@@ -324,7 +328,7 @@ async function submit(){
   const data = {
     form:'담다랩 시안 신청', time:new Date().toLocaleString('ko-KR'),
     shop:$('#shop').value.trim(), name:$('#name').value.trim(), phone:$('#phone').value.trim(), insta:$('#insta').value.trim(),
-    biz, channel:A.channel.join(', '), ads:A.ads.join(', '), worry:A.worry.join(' / '), source:src
+    biz, hp:$('#hp').value, elapsed:Date.now()-T0, channel:A.channel.join(', '), ads:A.ads.join(', '), worry:A.worry.join(' / '), source:src
   };
   if(ENDPOINT && LIVE){
     try{ await fetch(ENDPOINT,{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(data)}); }
